@@ -206,30 +206,6 @@ already called."
   "Get data about IDENTIFIER in `denote-data'."
   (gethash identifier denote-data))
 
-(defmacro denote-data--define-entry-set (slot)
-  "Define setter function for SLOT in `denote-data-entry'."
-  `(defun ,(intern (format "denote-data-entry-set-%s" slot)) (entry new-value)
-     ,(format "Set ENTRY %s to NEW-VALUE." slot)
-     (setf (,(intern (format "denote-data-entry-%s" slot)) entry) new-value)))
-
-(denote-data--define-entry-set identifier)
-(denote-data--define-entry-set signature)
-(denote-data--define-entry-set title)
-(denote-data--define-entry-set keywords)
-(denote-data--define-entry-set path)
-(denote-data--define-entry-set links)
-
-(defun denote-data-modify (slot new-value identifier)
-  "Modify the SLOT with NEW-VALUE of file with IDENTIFIER in `denote-data'."
-  (when-let* ((entry (denote-data-get identifier)))
-    (pcase-exhaustive slot
-      (:identifier (denote-data-entry-set-identifier entry new-value))
-      (:signature (denote-data-entry-set-signature entry new-value))
-      (:keywords (denote-data-entry-set-keywords entry new-value))
-      (:title (denote-data-entry-set-title entry new-value))
-      (:path (denote-data-entry-set-path entry new-value))
-      (:links (denote-data-entry-set-links entry new-value)))))
-
 (defun denote-data-update ()
   "Update the current Denote file entry in `denote-data'.
 Use this as part of `after-save-hook' or related.  Otherwise use
