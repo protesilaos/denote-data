@@ -92,13 +92,9 @@ Do it when FILE-SUPPORTED-P is non-nil."
 (defun denote-data--get-contents-links (file-supported-p _identifier file-type)
   "Return denote: links of FILE-TYPE for `denote-data--get-contents'.
 Do it when FILE-SUPPORTED-P is non-nil."
-  (when file-supported-p
-    (goto-char (point-min))
-    (let ((links nil))
-      (when-let* ((regexp (denote--link-in-context-regexp file-type)))
-        (while (re-search-forward regexp nil t)
-          (push (match-string-no-properties 1) links))
-        (seq-uniq links)))))
+  (when-let* ((_ file-supported-p)
+              (regexp (denote--link-in-context-regexp file-type)))
+    (denote-link--collect-identifiers regexp)))
 
 (defun denote-data--get-contents (file)
   "Read FILE contents and return relevant `denote-data'.
