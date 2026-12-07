@@ -522,8 +522,8 @@ With optional FILES consider only those."
 
 (defun denote-data--sequence-enable ()
   "Make `denote-sequence' read from `denote-data'.
-Do it only if `denote-data-mode' is on and `denote-sequence' defines the
-variables for it."
+Do it only if `denote-data-mode' is enabled and `denote-sequence'
+defines the variables for it.  Return non-nil if so, else nil."
   (when (and denote-data-mode
              (not denote-data--sequence-enabled-p)
              (boundp 'denote-sequence-get-all-files-function))
@@ -537,12 +537,14 @@ variables for it."
     (setq denote-data--sequence-enabled-p t)))
 
 (defun denote-data--sequence-disable ()
-  "Undo `denote-data--sequence-enable'."
+  "Undo `denote-data--sequence-enable'.
+Return non-nil if undone, else nil."
   (when denote-data--sequence-enabled-p
     (setq denote-sequence-get-all-files-function denote-sequence-get-all-files-function--original)
     (setq denote-sequence-get-path-function denote-sequence-get-path-function--original)
     (setq denote-sequence-hierarchy-get-title-function denote-sequence-hierarchy-get-title-function--original)
-    (setq denote-data--sequence-enabled-p nil)))
+    (setq denote-data--sequence-enabled-p nil)
+    t))
 
 (defvar denote-directory-files-get-function--original nil)
 (defvar denote-file-has-backlinks-function--original nil)
