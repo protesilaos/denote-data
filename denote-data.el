@@ -212,11 +212,14 @@ Use this as part of `after-save-hook' or related.  Otherwise use
   (denote-data-write-entry buffer-file-name))
 
 (defun denote-data-remove-file (file)
-  "Remove FILE from `denote-data'.
-FILE may be a file path or the identifier."
-  (let ((id (denote-retrieve-filename-identifier file)))
+  "Remove FILE from `denote-data' and return its identifier.
+FILE may be a file path or the identifier.  Return nil if FILE is not in
+`denote-data'."
+  (when-let* ((id (denote-retrieve-filename-identifier file))
+              (_ (gethash id denote-data)))
     (remhash id denote-data)
-    (message "Removed file with identifier `%s' from `denote-data'" id)))
+    (message "Removed file with identifier `%s' from `denote-data'" id)
+    id))
 
 (defun denote-data-post-rename-update (old-identifier identifier title keywords signature new-name)
   "Function to add to `denote-after-rename-functions'.
