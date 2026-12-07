@@ -131,7 +131,8 @@ Do so by using the `denote-data--content-fns'."
        (denote-file-is-in-denote-directory-p file)))
 
 (defun denote-data-write-entry (file)
-  "Write data about FILE to `denote-data'."
+  "Write data about FILE to `denote-data' and return the new entry.
+Return nil if FILE does not satisfy `denote-data--for-cache-p'."
   (when-let* ((_ (denote-data--for-cache-p file))
               (identifier (denote-retrieve-filename-identifier file)))
     (let* ((title (denote-retrieve-filename-title file))
