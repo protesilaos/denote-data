@@ -244,7 +244,6 @@ Return the new entry in `denote-data', or nil if NEW-NAME does not
 satisfy `denote-data--for-cache-p'."
   (when (denote-data--for-cache-p new-name)
     (remhash old-identifier denote-data)
-    (run-hook-with-args 'denote-data-after-change-functions old-identifier)
     (let* ((data (denote-data--get-contents new-name))
            (links (alist-get 'links data))
            (slots (list :identifier identifier
@@ -255,6 +254,8 @@ satisfy `denote-data--for-cache-p'."
                         :links links))
            (entry (apply 'denote-data-entry-create slots)))
       (puthash identifier entry denote-data)
+      (unless (equal old-identifier identifier)
+        (run-hook-with-args 'denote-data-after-change-functions old-identifier))
       (run-hook-with-args 'denote-data-after-change-functions identifier)
       entry)))
 
