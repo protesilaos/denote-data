@@ -191,10 +191,13 @@ already called."
                 (setq index (+ index 1))
                 (denote-data-write-entry file))
               (setq denote-data--write-all-called-p t)
-              (progress-reporter-done reporter))
+              (progress-reporter-done reporter)
+              t)
           (denote-data-mode--off)
-          (message "No files; nothing to add to `denote-data'")))
-    (message "Data already exists; call `denote-data-write-all' with FORCE if needed")))
+          (message "No files; nothing to add to `denote-data'")
+          nil))
+    (message "Data already exists; call `denote-data-write-all' with FORCE if needed")
+    nil))
 
 ;;;;; Operate on a single `denote-data' entry
 
