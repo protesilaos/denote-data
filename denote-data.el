@@ -162,7 +162,7 @@ Return nil if FILE does not satisfy `denote-data--for-cache-p'."
   "Clear `denote-data'."
   (setq denote-data (clrhash denote-data)))
 
-(defvar denote-data--write-all-called-p nil
+(defvar denote-data-write-all-called-p nil
   "Non-nil if `denote-data-write-all' has been called.")
 
 ;; FIXME 2026-10-05: I just realised that in `denote-get-path-by-id'
@@ -181,7 +181,7 @@ that satisfy `denote-file-has-denoted-filename-p'.
 
 With optional FORCE build up the cache again even if this function was
 already called."
-  (if (or force (null denote-data--write-all-called-p))
+  (if (or force (null denote-data-write-all-called-p))
       (progn
         (denote-data-clear)
         (if-let* ((files (or files (denote--directory-get-files)))
@@ -193,7 +193,7 @@ already called."
                 (progress-reporter-update reporter index)
                 (setq index (+ index 1))
                 (denote-data-write-entry file))
-              (setq denote-data--write-all-called-p t)
+              (setq denote-data-write-all-called-p t)
               (progress-reporter-done reporter)
               t)
           (denote-data-mode--off)
@@ -273,7 +273,7 @@ satisfy `denote-data--for-cache-p'."
 (defun denote-data--write-all-asynchronous-sentinel-fail ()
   "Handle case where `denote-data' failed."
   (denote-data-mode--off)
-  (setq denote-data--write-all-called-p nil)
+  (setq denote-data-write-all-called-p nil)
   (message "Could not generate `denote-data' asynchronously"))
 
 (defun denote-data--write-all-asynchronous-sentinel (process event)
@@ -293,7 +293,7 @@ PROCESS and EVENT are the arguments described in Info node `(elisp) Sentinels'."
             (denote-data-mode--off)
             (message "No files; nothing to add to `denote-data'"))
            (t
-            (setq denote-data--write-all-called-p t)
+            (setq denote-data-write-all-called-p t)
             (denote-data--write-all-asynchronous-sentinel-done data)))))))
    ((string-match-p "\\(exited abnormally\\|failed with code\\)" event)
     (denote-data--write-all-asynchronous-sentinel-fail))))
@@ -348,7 +348,7 @@ These are combined with `denote-data-asynchronous-build-variables-extra'.")
   "Call `denote-data-write-all' in a separate process.
 With optional FORCE run the process again even if it was already called
 before."
-  (when (or force (null denote-data--write-all-called-p))
+  (when (or force (null denote-data-write-all-called-p))
     (let* ((buffer-output (denote-data--write-all-asynchronous-get-buffer " *denote-data*"))
            (buffer-error (denote-data--write-all-asynchronous-get-buffer " *denote-data-error*"))
            (denote-source-file (or (locate-library "denote")
@@ -611,7 +611,7 @@ Return non-nil if undone, else nil."
     (setq denote-data--enabled-p nil))
   (denote-data--sequence-disable)
 
-  (setq denote-data--write-all-called-p nil)
+  (setq denote-data-write-all-called-p nil)
   (denote-data-clear)
   (remove-hook 'after-save-hook #'denote-data-update)
   (remove-hook 'denote-link-file-no-exist-functions #'denote-data-remove-file)
