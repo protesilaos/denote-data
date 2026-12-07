@@ -165,6 +165,11 @@ Return nil if FILE does not satisfy `denote-data--for-cache-p'."
 (defvar denote-data-write-all-called-p nil
   "Non-nil if `denote-data-write-all' has been called.")
 
+(defvar denote-data-after-change-functions nil
+  "Abnormal hook called after `denote-data' changes.
+Each function is called with one argument: the identifier whose entry
+was written or removed, or nil if all of `denote-data' changed.")
+
 ;; FIXME 2026-10-05: I just realised that in `denote-get-path-by-id'
 ;; we actually check if there are multiple files with the same
 ;; identifier (`denote--get-path-by-id-pick-likely-authoritative-file').
@@ -184,21 +189,23 @@ already called."
   (if (or force (null denote-data-write-all-called-p))
       (progn
         (denote-data-clear)
-        (if-let* ((files (or files (denote--directory-get-files)))
-                  (total (length files))
-                  (reporter (make-progress-reporter "`denote-data' processing files..." 0 total 0 1 1.5))
-                  (index 1))
-            (progn
-              (dolist (file files)
-                (progress-reporter-update reporter index)
-                (setq index (+ index 1))
-                (denote-data-write-entry file))
-              (setq denote-data-write-all-called-p t)
-              (progress-reporter-done reporter)
-              t)
-          (denote-data-mode--off)
-          (message "No files; nothing to add to `denote-data'")
-          nil))
+        (prog1
+            (if-let* ((files (or files (denote--directory-get-files)))
+                      (total (length files))
+                      (reporter (make-progress-reporter "`denote-data' processing files..." 0 total 0 1 1.5))
+                      (index 1))
+                (progn
+                  (dolist (file files)
+                    (progress-reporter-update reporter index)
+                    (setq index (+ index 1))
+                    (denote-data-write-entry file))
+                  (setq denote-data-write-all-called-p t)
+                  (progress-reporter-done reporter)
+                  t)
+              (denote-data-mode--off)
+              (message "No files; nothing to add to `denote-data'")
+              nil)
+          (run-hook-with-args 'denote-data-after-change-functions nil)))
     (message "Data already exists; call `denote-data-write-all' with FORCE if needed")
     nil))
 
@@ -212,7 +219,10 @@ already called."
   "Call `denote-data-write-entry' with variable `buffer-file-name'.
 Use this as part of `after-save-hook' or related.  Otherwise use
 `denote-data-write-entry'."
-  (denote-data-write-entry buffer-file-name))
+  (when-let* ((entry (denote-data-write-entry buffer-file-name))
+              (identifier (denote-data-entry-identifier entry)))
+    (run-hook-with-args 'denote-data-after-change-functions identifier)
+    entry))
 
 (defun denote-data-remove-file (file)
   "Remove FILE from `denote-data' and return its identifier.
@@ -222,6 +232,7 @@ FILE may be a file path or the identifier.  Return nil if FILE is not in
               (_ (gethash id denote-data)))
     (remhash id denote-data)
     (message "Removed file with identifier `%s' from `denote-data'" id)
+    (run-hook-with-args 'denote-data-after-change-functions id)
     id))
 
 (defun denote-data-post-rename-update (old-identifier identifier title keywords signature new-name)
@@ -233,6 +244,7 @@ Return the new entry in `denote-data', or nil if NEW-NAME does not
 satisfy `denote-data--for-cache-p'."
   (when (denote-data--for-cache-p new-name)
     (remhash old-identifier denote-data)
+    (run-hook-with-args 'denote-data-after-change-functions old-identifier)
     (let* ((data (denote-data--get-contents new-name))
            (links (alist-get 'links data))
            (slots (list :identifier identifier
@@ -242,7 +254,9 @@ satisfy `denote-data--for-cache-p'."
                         :path new-name
                         :links links))
            (entry (apply 'denote-data-entry-create slots)))
-      (puthash identifier entry denote-data))))
+      (puthash identifier entry denote-data)
+      (run-hook-with-args 'denote-data-after-change-functions identifier)
+      entry)))
 
 ;;;;; The asynchronous call to build the `denote-data'
 
@@ -262,7 +276,8 @@ satisfy `denote-data--for-cache-p'."
   "Set the `denote-data' to DATA as part of the process sentinel."
   (when denote-data-mode
     (denote-data-mode--enable))
-  (setq denote-data data))
+  (setq denote-data data)
+  (run-hook-with-args 'denote-data-after-change-functions nil))
 
 (defun denote-data-mode--off ()
   "Switch off the `denote-data-mode'."
@@ -613,6 +628,7 @@ Return non-nil if undone, else nil."
 
   (setq denote-data-write-all-called-p nil)
   (denote-data-clear)
+  (run-hook-with-args 'denote-data-after-change-functions nil)
   (remove-hook 'after-save-hook #'denote-data-update)
   (remove-hook 'denote-link-file-no-exist-functions #'denote-data-remove-file)
   (remove-hook 'denote-after-rename-functions #'denote-data-post-rename-update))
