@@ -207,7 +207,7 @@ already called."
   (gethash identifier denote-data))
 
 (defun denote-data-update ()
-  "Update the current Denote file entry in `denote-data'.
+  "Call `denote-data-write-entry' with variable `buffer-file-name'.
 Use this as part of `after-save-hook' or related.  Otherwise use
 `denote-data-write-entry'."
   (denote-data-write-entry buffer-file-name))
