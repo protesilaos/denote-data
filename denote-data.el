@@ -246,15 +246,15 @@ satisfy `denote-data--for-cache-p'."
 
 ;;;;; The asynchronous call to build the `denote-data'
 
-(defvar denote-data--write-all-asynchronous-process nil
+(defvar denote-data-write-all-asynchronous-process nil
   "Process object of `denote-data--write-all-asynchronous'.")
 
 (defun denote-data--cancel-asynchronous ()
   "Cancel the asynchronous write process."
-  (when (and denote-data--write-all-asynchronous-process
-             (process-live-p denote-data--write-all-asynchronous-process))
-    (kill-process denote-data--write-all-asynchronous-process)
-    (setq denote-data--write-all-asynchronous-process nil)))
+  (when (and denote-data-write-all-asynchronous-process
+             (process-live-p denote-data-write-all-asynchronous-process))
+    (kill-process denote-data-write-all-asynchronous-process)
+    (setq denote-data-write-all-asynchronous-process nil)))
 
 (defvar denote-data-mode)
 
@@ -369,7 +369,7 @@ before."
                      :stderr progress-pipe
                      :command command
                      :sentinel #'denote-data--write-all-asynchronous-sentinel)))
-      (setq denote-data--write-all-asynchronous-process process))))
+      (setq denote-data-write-all-asynchronous-process process))))
 
 ;;;;; The `denote-data-mode'
 
