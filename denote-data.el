@@ -225,7 +225,10 @@ FILE may be a file path or the identifier.  Return nil if FILE is not in
 (defun denote-data-post-rename-update (old-identifier identifier title keywords signature new-name)
   "Function to add to `denote-after-rename-functions'.
 The arguments OLD-IDENTIFIER, IDENTIFIER, TITLE, KEYWORDS, SIGNATURE,
-NEW-NAME have the meaning of that hook."
+NEW-NAME have the meaning of that hook.
+
+Return the new entry in `denote-data', or nil if NEW-NAME does not
+satisfy `denote-data--for-cache-p'."
   (when (denote-data--for-cache-p new-name)
     (remhash old-identifier denote-data)
     (let* ((data (denote-data--get-contents new-name))
