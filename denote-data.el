@@ -641,9 +641,13 @@ If `denote-data' fails to build, this mode is automatically disabled."
   :global t
   :init-value nil
   (denote-data--cancel-asynchronous)
-  (if denote-data-mode
-      (denote-data--write-all-asynchronous)
-    (denote-data-mode--disable)))
+  (cond
+   ((not denote-data-mode)
+    (denote-data-mode--disable))
+   (denote-data-write-all-called-p
+    (denote-data-mode--enable))
+   (t
+    (denote-data--write-all-asynchronous))))
 
 (provide 'denote-data)
 ;;; denote-data.el ends here
