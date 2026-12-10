@@ -179,10 +179,9 @@ was written or removed, or nil if all of `denote-data' changed.")
 ;; maybe that goes even deeper into `denote--directory-get-files'?
 
 ;; TODO 2026-10-16: What about silos?
-(defun denote-data-write-all (&optional files force)
-  "Write all FILES to `denote-data'.
-If FILES is nil, then write all files in the variable `denote-directory'
-that satisfy `denote-file-has-denoted-filename-p'.
+(defun denote-data-write-all (&optional force)
+  "Write all files in the variable `denote-directory' to `denote-data'.
+Only write files that satisfy `denote-file-has-denoted-filename-p'.
 
 With optional FORCE build up the cache again even if this function was
 already called."
@@ -190,7 +189,7 @@ already called."
       (progn
         (denote-data-clear)
         (prog1
-            (if-let* ((files (or files (denote--directory-get-files)))
+            (if-let* ((files (denote--directory-get-files))
                       (total (length files))
                       (reporter (make-progress-reporter "`denote-data' processing files..." 0 total 0 1 1.5))
                       (index 1))
