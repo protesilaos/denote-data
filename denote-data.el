@@ -577,6 +577,12 @@ Return non-nil if undone, else nil."
 (defvar denote-data--enabled-p nil
   "Non-nil when Denote reads from `denote-data'.")
 
+(defvar denote-data--sequence-p nil
+  "Non-nil if `denote-sequence' is loaded.")
+
+(with-eval-after-load 'denote-sequence
+  (setq denote-data--sequence-p t))
+
 (defun denote-data-mode--enable ()
   "Change the state when `denote-data-mode' is enabled."
   (unless denote-data--enabled-p
@@ -607,7 +613,7 @@ Return non-nil if undone, else nil."
   (add-hook 'denote-link-file-no-exist-functions #'denote-data-remove-file)
   (add-hook 'denote-after-rename-functions #'denote-data-post-rename-update)
 
-  (with-eval-after-load 'denote-sequence
+  (when denote-data--sequence-p
     (denote-data--sequence-enable)))
 
 (defun denote-data-mode--disable ()
